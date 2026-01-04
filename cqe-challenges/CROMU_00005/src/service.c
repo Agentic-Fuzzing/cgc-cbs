@@ -61,11 +61,12 @@ int getColor(char piece)
 // display contents of board
 void displayboard(void)
 {
+	size_t tx_count;
     for(int i = HEIGHT - 1; i >= 0; i--)
     {
         for(int j = 0; j < WIDTH; j++)
         {
-            transmit(0, (char*)&(*ptr_array)[j][i], 1, NULL);
+			transmit(STDOUT, (char*)&(*ptr_array)[j][i], 1, &tx_count);
         }
         printf("\n");
     }
@@ -517,19 +518,37 @@ int parseUserInput(Move *movers)
 	Move tmp = {77,77,77,77}; // arbitrary default values. used later to ensure we received values
 
 	bzero(buf,15);
-	int status;
-	status = receive(STDIN, buf, sizeof(buf) - 1, &size);
-	if (status != 0)
+	
+	// Read character by character until we hit a newline or reach max length
+	size_t total_read = 0;
+	char c;
+	size_t rx_count = 0;
+	
+	while (total_read < sizeof(buf) - 1)
 	{
-		// Error on receive
-		return INPUT_ERROR;
+		if (receive(STDIN, &c, 1, &rx_count) != 0)
+		{
+			if (total_read == 0)
+				return INPUT_ERROR;
+			break;
+		}
+		
+		if (rx_count == 0)
+		{
+			if (total_read == 0)
+				return INPUT_ERROR;
+			break;
+		}
+		
+		if (c == '\n')
+		{
+			break;
+		}
+		
+		buf[total_read++] = c;
 	}
-
-	// Discard newline from manual input
-	if (buf[size-1] == '\n')
-	{
-		size--;
-	}
+	
+	size = total_read;
 
 	if (size == 1)
 	{
