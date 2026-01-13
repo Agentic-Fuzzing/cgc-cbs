@@ -258,6 +258,73 @@ int checkNoCollision(Move move)
 	return NO_COLLISION;
 }
 
+// Compute hash of board state
+unsigned int boardHash(void)
+{
+	unsigned int hash = 0;
+	for(int i = 0; i < WIDTH; i++)
+	{
+		for(int j = 0; j < HEIGHT; j++)
+		{
+			hash = hash * 31 + (unsigned char)(*ptr_array)[i][j];
+		}
+	}
+	return hash;
+}
+
+// Format move coordinates as string
+void formatMoveString(Move move, char *buf, size_t buf_size)
+{
+	if (buf_size >= 16)
+	{
+		buf[0] = '0' + move.src.x;
+		buf[1] = ',';
+		buf[2] = '0' + move.src.y;
+		buf[3] = ' ';
+		buf[4] = '0' + move.dst.x;
+		buf[5] = ',';
+		buf[6] = '0' + move.dst.y;
+		buf[7] = '\0';
+	}
+}
+
+// Convert unsigned int to string
+void uint_to_str(unsigned int val, char *buf, size_t buf_size)
+{
+	char temp_buf[32];
+	char *c = temp_buf;
+	int count = 0;
+	int pos = 0;
+
+	if (buf == NULL || buf_size == 0)
+		return;
+
+	if (val == 0)
+	{
+		if (buf_size >= 2)
+		{
+			buf[0] = '0';
+			buf[1] = '\0';
+		}
+		return;
+	}
+
+	do
+	{
+		*c = (val % 10) + '0';
+		val /= 10;
+		c++;
+		count++;
+	} while (val != 0 && count < 31);
+
+	while (count-- > 0 && pos < (int)(buf_size - 1))
+	{
+		c--;
+		buf[pos++] = *c;
+	}
+	buf[pos] = '\0';
+}
+
 // Attemps to perform the move, pieces are swapped if landed on
 // Returns 1 if the move succeded
 // Returns 0 if the move was illegal (based on the piece moved and the state of board)
@@ -621,6 +688,8 @@ int main(void)
 	displayer();
 
 	Move move;
+
+	printf("BOARD_STATE: @d\n", boardHash());
 	
 	while(1)
 	{
@@ -655,6 +724,14 @@ int main(void)
 		if(performMove(move))
 		{
 			// Move suceeded
+			char move_str[16];
+			
+			formatMoveString(move, move_str, sizeof(move_str));
+			
+			printf("MOVE: ");
+			printf(move_str);
+			printf("\n");
+			printf("BOARD_STATE: @d\n", boardHash());
 			printf(OK);
 
 			// Switch teams
