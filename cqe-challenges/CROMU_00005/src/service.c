@@ -267,6 +267,9 @@ int performMove(Move move)
 	Location dst = move.dst;
 	int piece = getPiece(src);
 
+	if (src.x > WIDTH - 1 || src.x < 0 || src.y > HEIGHT - 1 || src.y < 0)
+		return 0;
+
 	if (current_team == WHITE_TEAM)	
 	{
 		// WHITE's turn
